@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grocery → Instacart</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 80px;
+      color: #1a1a1a;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #003d29;
+    }
+
+    header h1 span {
+      color: #43b02a;
+    }
+
+    header p {
+      margin-top: 8px;
+      color: #555;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 580px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: #333;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    textarea {
+      width: 100%;
+      height: 180px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.2s;
+      color: #1a1a1a;
+      line-height: 1.6;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #43b02a;
+    }
+
+    textarea::placeholder { color: #aaa; }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #888;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 12px 20px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: #43b02a;
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-primary:hover { background: #389924; }
+
+    .btn-secondary {
+      background: #f0f0eb;
+      color: #333;
+    }
+
+    .btn-secondary:hover { background: #e4e4de; }
+
+    #results { display: none; }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .results-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #003d29;
+    }
+
+    .badge {
+      background: #43b02a;
+      color: #fff;
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .btn-open-all {
+      background: #003d29;
+      color: #fff;
+      font-size: 0.85rem;
+      padding: 9px 16px;
+    }
+
+    .btn-open-all:hover { background: #002a1c; }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8f8f4;
+      border-radius: 10px;
+      padding: 12px 14px;
+      gap: 10px;
+    }
+
+    .item-name {
+      font-size: 0.95rem;
+      font-weight: 500;
+      flex: 1;
+      text-transform: capitalize;
+    }
+
+    .item-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #43b02a;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .item-link:hover { background: #389924; }
+
+    .popup-note {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: #888;
+      text-align: center;
+    }
+
+    .popup-note a { color: #43b02a; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Grocery <span>→</span> Instacart</h1>
+  <p>Paste your list, then search each item at Albertsons on Instacart in one click.</p>
+</header>
+
+<div class="card">
+  <label for="grocery-input">Your grocery list</label>
+  <textarea
+    id="grocery-input"
+    placeholder="Paste or type your items — one per line, or comma/semicolon separated:
+
+milk
+eggs
+sourdough bread
+chicken thighs, 2 lbs
+organic spinach"
+  ></textarea>
+  <p class="hint">Supports one item per line, or comma / semicolon separated.</p>
+  <div class="btn-row">
+    <button class="btn-primary" onclick="parseList()">Build my list</button>
+    <button class="btn-secondary" onclick="clearAll()">Clear</button>
+  </div>
+</div>
+
+<div class="card" id="results">
+  <div class="results-header">
+    <h2>Items <span class="badge" id="count">0</span></h2>
+    <button class="btn-open-all btn-primary" onclick="openAll()">Open all in Instacart</button>
+  </div>
+  <div class="item-list" id="item-list"></div>
+  <p class="popup-note">
+    "Open all" opens each item in a new tab — allow popups if prompted.<br>
+    Items open in 300ms intervals to avoid browser throttling.
+  </p>
+</div>
+
+<script>
+  function parseList() {
+    const raw = document.getElementById('grocery-input').value;
+    if (!raw.trim()) return;
+
+    // Split on newlines first, then commas/semicolons within each line
+    const items = raw
+      .split('\n')
+      .flatMap(line => line.split(/[,;]/))
+      .map(s => s.trim())
+      .filter(s => s.length > 0);
+
+    if (items.length === 0) return;
+
+    const list = document.getElementById('item-list');
+    list.innerHTML = '';
+
+    items.forEach(item => {
+      const url = `https://www.instacart.com/store/albertsons/s?k=${encodeURIComponent(item)}`;
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `
+        <span class="item-name">${escapeHtml(item)}</span>
+        <a class="item-link" href="${url}" target="_blank" rel="noopener">
+          Search ↗
+        </a>
+      `;
+      list.appendChild(row);
+    });
+
+    document.getElementById('count').textContent = items.length;
+    const results = document.getElementById('results');
+    results.style.display = 'block';
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function openAll() {
+    const links = document.querySelectorAll('#item-list .item-link');
+    links.forEach((link, i) => {
+      setTimeout(() => window.open(link.href, '_blank'), i * 300);
+    });
+  }
+
+  function clearAll() {
+    document.getElementById('grocery-input').value = '';
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('item-list').innerHTML = '';
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
